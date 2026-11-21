@@ -45,6 +45,10 @@ public class CliApp {
                 break;
             }
         }
+        if (authService.isAuthenticated()) {
+            saveWallet();
+            System.out.println("Данные кошелька сохранены.");
+        }
     }
 
     private boolean handle(String line) {
@@ -86,6 +90,9 @@ public class CliApp {
         String password = parts.get(2);
         if (login.isBlank()) {
             throw new CliException("Логин не может быть пустым.");
+        }
+        if (!login.matches("[A-Za-z0-9_-]+")) {
+            throw new CliException("Логин может содержать только буквы, цифры, '_' и '-'");
         }
         if (password.isBlank()) {
             throw new CliException("Пароль не может быть пустым.");
@@ -212,11 +219,11 @@ public class CliApp {
             System.out.println(walletService.fullReport(wallet));
             return;
         }
-        List<String> categories = new ArrayList<>();
+        List<String> tokens = new ArrayList<>();
         for (int i = 1; i < parts.size(); i++) {
-            categories.add(validateCategory(parts.get(i)));
+            tokens.add(validateCategory(parts.get(i)));
         }
-        walletService.categoryReport(wallet, categories).forEach(System.out::println);
+        walletService.categoryReport(wallet, resolveCategories(tokens)).forEach(System.out::println);
     }
 
     private void doReport(List<String> parts) {
@@ -275,6 +282,8 @@ public class CliApp {
     private void doExit() {
         if (authService.isAuthenticated()) {
             saveWallet();
+            authService.logout();
+            wallet = null;
             System.out.println("Данные кошелька сохранены.");
         }
         System.out.println("До свидания!");
@@ -298,6 +307,27 @@ public class CliApp {
         if (parts.size() != count) {
             throw new CliException("Неверный формат команды. Использование: " + usage);
         }
+    }
+
+    private List<String> resolveCategories(List<String> tokens) {
+        List<String> result = new ArrayList<>();
+        int i = 0;
+        while (i < tokens.size()) {
+            int matched = -1;
+            for (int end = tokens.size(); end > i; end--) {
+                String candidate = String.join(" ", tokens.subList(i, end));
+                if (wallet.hasCategory(candidate) || wallet.hasTransactionsIn(candidate)) {
+                    matched = end;
+                    break;
+                }
+            }
+            if (matched == -1) {
+                matched = i + 1;
+            }
+            result.add(String.join(" ", tokens.subList(i, matched)));
+            i = matched;
+        }
+        return result;
     }
 
     private String joinMiddle(List<String> parts, int from) {
