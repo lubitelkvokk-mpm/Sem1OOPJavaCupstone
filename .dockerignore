@@ -1,0 +1,17 @@
+# Исключаем локальные папки сборки и кэша
+target/
+build/
+.gradle/
+data/
+
+# Исключаем служебные файлы IDE и Git
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+
+# Исключаем документацию и Dockerfile
+Dockerfile*
+README.md
+docker-compose*.yml

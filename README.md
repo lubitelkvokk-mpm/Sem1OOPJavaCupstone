@@ -115,6 +115,30 @@ java -jar target/finance-cli-1.0.0.jar mydata
 
 При повторном входе `login alice secret` кошелёк загрузится из файла `data/alice.csv`.
 
+## Docker
+
+Сборка образа и запуск из локального файла Dockerfile:
+
+```bash
+docker build -t finance-cli .
+docker run --rm -it \
+  -v "$(pwd)/data:/app/data" \
+  finance-cli
+```
+
+Скачивание и запуск образа, опубликованного в Docker Hub:
+
+```bash
+docker pull lubitelkvokk/finance-cli:<tag>
+docker run --rm -it \
+  -v "$(pwd)/data:/app/data" \
+  lubitelkvokk/finance-cli:<tag>
+```
+
+Используются два вида тегов: `latest` и полный SHA коммита GitHub Actions.
+Пример тега, привязанного к коммиту:
+`lubitelkvokk/finance-cli:250f942...`.
+
 ## Тестирование
 
 ```bash
